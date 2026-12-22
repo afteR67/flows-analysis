@@ -12,11 +12,9 @@ MASK 255.255.0.0
 -------------------------------
 
 - *LAN COMPIEGNE* : **172.16.0.0/16**
-
- 
- - *NET_AC_STA* :
- - *NET_AC_SRV* :
- - *NET_AC_ISPC* :
+  - *NET_AC_STA* : 
+  - *NET_AC_SRV* :
+  - *NET_AC_ISPC* :
 
 
 
