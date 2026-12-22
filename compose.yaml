@@ -1,0 +1,65 @@
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2.19.3
+    container_name: opensearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - OPENSEARCH_JAVA_OPTS=-Xms6g -Xmx6g
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=Clinking4-Schedule-Abstain
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - /opt/elastiflow/opensearch:/usr/share/opensearch/data
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+
+  dashboards:
+    image: opensearchproject/opensearch-dashboards:2.19.3
+    container_name: opensearch-dashboards
+    restart: unless-stopped
+    depends_on:
+      - opensearch
+    environment:
+      OPENSEARCH_HOSTS: '["https://opensearch:9200"]'
+      OPENSEARCH_USERNAME: "**********"
+      OPENSEARCH_PASSWORD: "**********"
+      OPENSEARCH_SSL_VERIFICATIONMODE: "none"
+      DISABLE_SECURITY_DASHBOARDS_PLUGIN: "false"
+      OPENSEARCHDASHBOARDS_AUTOCOMPLETETIMEOUT: "5000"
+      OPENSEARCHDASHBOARDS_AUTOCOMPLETETERMINATEAFTER: "1000000"
+    ports:
+      - "5601:5601"
+
+  flow-collector:
+    image: elastiflow/flow-collector:7.26.2
+    container_name: elastiflow
+    restart: unless-stopped
+    network_mode: host
+
+    depends_on:
+      - opensearch
+
+    volumes:
+      - /opt/elastiflow/data:/var/lib/elastiflow/flowcoll
+
+    environment:
+      EF_LICENSE_ACCEPTED: "true"
+      TZ: Europe/Paris
+
+      EF_FLOW_SERVER_UDP_IP: "0.0.0.0"
+      EF_FLOW_SERVER_UDP_PORT: "2055"
+
+      EF_OUTPUT_OPENSEARCH_ENABLE: "true"
+      EF_OUTPUT_OPENSEARCH_ADDRESSES: "127.0.0.1:9200"
+      EF_OUTPUT_OPENSEARCH_USERNAME: "**********"
+      EF_OUTPUT_OPENSEARCH_PASSWORD: "**********"
+
+      EF_OUTPUT_OPENSEARCH_TLS_ENABLE: "true"
+      EF_OUTPUT_OPENSEARCH_TLS_SKIP_VERIFICATION: "true"
+
+      EF_OUTPUT_OPENSEARCH_ECS_ENABLE: "true"
